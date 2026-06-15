@@ -63,13 +63,19 @@ int unpack_callsign(uint32_t n28, uint8_t ip, uint8_t i3, char* result)
     n28 = n28 - NTOKENS;
     if (n28 < MAX22)
     {
-        // This is a 22-bit hash of a result
-        // TODO: implement
-        strcpy(result, "<...>");
-        // result[0] = '<';
-        // int_to_dd(result + 1, n28, 7, false);
-        // result[8] = '>';
-        // result[9] = '\0';
+        // This is a 22-bit hash of a compound/nonstandard callsign the
+        // sender announced (in <...> form) in an earlier transmission.
+        // Upstream ft8_lib emitted the opaque "<...>" placeholder, which
+        // threw the hash number away and made the call unrecoverable by
+        // any consumer.  Instead, emit the numeric hash as <NNNNNNN>
+        // (7-digit, zero-padded) exactly like jt9's -Y output, so the
+        // sigmond callhash table can resolve it back to plaintext from
+        // its accumulated <call> announcements.  n28 (post-NTOKENS) IS
+        // the 22-bit hash value, equal to callhash.hash22(call).
+        result[0] = '<';
+        int_to_dd(result + 1, n28, 7, false);
+        result[8] = '>';
+        result[9] = '\0';
         return 0;
     }
 
